@@ -30,7 +30,35 @@ class _HomePageState extends State<HomePage> {
               itemCount: provider.notes.length,
               itemBuilder: (context, index) {
                 final note = provider.notes[index];
-                return NoteCard(note: note, onTap: () => _editNote(note));
+
+                return Dismissible(
+                  key: ValueKey(note.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade400,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    child: const Icon(
+                      Icons.delete,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                  ),
+                  onDismissed: (direction) {
+                    provider.deleteNote(note.id!);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Đã xóa ghi chú")),
+                    );
+                  },
+                  child: NoteCard(note: note, onTap: () => _editNote(note)),
+                );
               },
             );
           },

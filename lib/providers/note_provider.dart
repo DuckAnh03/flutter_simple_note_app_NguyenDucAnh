@@ -51,4 +51,9 @@ class NoteProvider extends ChangeNotifier {
       );
     }
   }
+
+  void deleteNote(int id) async {
+    await DatabaseHelper.instance.delete(id);
+    await loadNotes();
+  }
 }

@@ -46,12 +46,47 @@ class _EditNoteScreenState extends State<EditNoteScreen> {
     if (mounted) Navigator.pop(context);
   }
 
+  void _showDeleteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Xóa ghi chú"),
+        content: const Text("Bạn có chắc chắn muốn xóa ghi chú này không?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx), // Đóng dialog
+            child: const Text("Hủy"),
+          ),
+          TextButton(
+            onPressed: () {
+              // Gọi hàm xóa
+              Provider.of<NoteProvider>(
+                context,
+                listen: false,
+              ).deleteNote(widget.note!.id!);
+
+              Navigator.pop(ctx);
+              Navigator.pop(context); // Quay lại Home
+            },
+            child: const Text("Xóa", style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.note == null ? "Ghi chú mới" : "Chỉnh sửa"),
         actions: [
+          // Chỉ hiện nút xóa nếu là ghi chú đã tồn tại (đang chỉnh sửa)
+          if (widget.note != null)
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              onPressed: () => _showDeleteDialog(context),
+            ),
           IconButton(icon: const Icon(Icons.check), onPressed: _saveNote),
         ],
       ),
